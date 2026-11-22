@@ -50,5 +50,6 @@ No workflow `.forgejo/workflows/build-images.yml`, a tag canônica versionada da
 ---
 
 ## 5. Resultados de Validação (Quality Gate)
-- Todas as 21 suítes de teste em `tests/*.sh` executadas com 100% de sucesso.
-- `cccp check --strict` aprovado com 100% de conformidade.
+- **Suíte Normativa:** Todas as 21 suítes de teste em `tests/*.sh` executadas com 100% de sucesso.
+- **Cobertura de Mutações:** Mutantes eliminados com sucesso em `test-cross-multiarch.sh`, `test-docker-canonical-tags.sh` e suítes correlatas.
+- **Auditoria Strict:** `cccp check --strict` aprovado com 24/24 (100% de conformidade).

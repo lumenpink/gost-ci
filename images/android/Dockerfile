@@ -1,7 +1,7 @@
 FROM gambi.2lp.in/lumen/mirror-node:24-trixie-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
-ENV RUST_VERSION=1.99.1
+ENV RUST_VERSION=1.100.0
 ENV RUSTUP_HOME=/root/.rustup
 ENV CARGO_HOME=/root/.cargo
 
