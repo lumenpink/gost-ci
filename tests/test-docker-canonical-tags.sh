@@ -22,14 +22,14 @@ fi
 
 # Matriz canônica: imagem -> tag de versão esperada (além de :latest)
 declare -A CANONICAL_TAGS=(
-    ["gost-ci-rust"]="1.99.1"
-    ["gost-ci-cross"]="1.99.1"
+    ["gost-ci-rust"]="1.100.0"
+    ["gost-ci-cross"]="1.100.0"
     ["gost-ci-deploy"]="node24"
-    ["gost-ci-wasm"]="1.99.1"
+    ["gost-ci-wasm"]="1.100.0"
     ["gost-ci-shell"]="0.28.1"
     ["gost-ci-php"]="8.4"
-    ["gost-ci-gui"]="1.99.1"
-    ["gost-ci-lauda"]="1.99.1"
+    ["gost-ci-gui"]="1.100.0"
+    ["gost-ci-lauda"]="1.100.0"
     ["gost-ci-banca"]="node24"
     ["gost-ci-flutter"]="android34"
     ["gost-ci-android"]="ndk27-sdk34"
@@ -69,8 +69,8 @@ TMP_WF=$(mktemp)
 cat << 'EOF' > "$TMP_WF"
 --destination=docker.io/lumenpink/gost-ci-rust:latest
 EOF
-if ! grep -q "gost-ci-rust:1.99.1" "$TMP_WF"; then
-    echo "✅ OK (Detectou ausência da tag 1.99.1)"
+if ! grep -q "gost-ci-rust:1.100.0" "$TMP_WF"; then
+    echo "✅ OK (Detectou ausência da tag 1.100.0)"
 else
     echo "❌ FALHOU na mutação 1"
     FAILURES=$((FAILURES + 1))

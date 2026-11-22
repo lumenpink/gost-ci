@@ -128,12 +128,12 @@ else
     FAILURES=$((FAILURES + 1))
 fi
 
-# 5d. Validação de versão mais recente do Rust 1.99.1 (#16)
-echo -n "-> 5d. Verificando toolchain Rust 1.99.1... "
-if grep -q "RUST_VERSION=1.99.1" "$DOCKERFILE"; then
+# 5d. Validação de versão mais recente do Rust 1.100.0 (#16)
+echo -n "-> 5d. Verificando toolchain Rust 1.100.0... "
+if grep -q "RUST_VERSION=1.100.0" "$DOCKERFILE"; then
     echo "✅ OK"
 else
-    echo "❌ FALHOU (RUST_VERSION não está em 1.99.1)"
+    echo "❌ FALHOU (RUST_VERSION não está em 1.100.0)"
     FAILURES=$((FAILURES + 1))
 fi
 
