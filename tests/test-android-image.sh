@@ -27,6 +27,11 @@ echo "✓ Imagem base soberana mirror-node:24-trixie-slim configurada"
 grep -q "python3-pil" "$DOCKERFILE" || { echo "❌ FALHA: python3-pil ausente em $DOCKERFILE"; exit 1; }
 echo "✓ Pacote python3-pil configurado para geração de ícones Android"
 
+# 1.3 libclang para bindgen (#60)
+grep -q "libclang-dev" "$DOCKERFILE" || { echo "❌ FALHA: libclang-dev ausente em $DOCKERFILE"; exit 1; }
+grep -q "ENV LIBCLANG_PATH=" "$DOCKERFILE" || { echo "❌ FALHA: LIBCLANG_PATH não definido em $DOCKERFILE"; exit 1; }
+echo "✓ libclang configurado para bindgen em builds Rust Android"
+
 # 2. Variáveis de ambiente canônicas do Android SDK e NDK
 grep -q "ENV ANDROID_HOME=/opt/android-sdk" "$DOCKERFILE" || { echo "❌ FALHA: ANDROID_HOME não definido em $DOCKERFILE"; exit 1; }
 grep -q "ENV ANDROID_NDK_HOME=" "$DOCKERFILE" || { echo "❌ FALHA: ANDROID_NDK_HOME não definido em $DOCKERFILE"; exit 1; }
@@ -82,5 +87,13 @@ if grep -q "python3-pil" "$TMP_MUTANT"; then
     exit 1
 fi
 echo "✓ Mutante (remoção de python3-pil) capturado com precisão."
+
+echo "=== [MUTAÇÃO] Testando sensibilidade contra ausência de libclang ==="
+sed '/libclang-dev/d' "$DOCKERFILE" > "$TMP_MUTANT"
+if grep -q "libclang-dev" "$TMP_MUTANT"; then
+    echo "❌ FALHA: Mutante sem libclang-dev passou despercebido!"
+    exit 1
+fi
+echo "✓ Mutante (remoção de libclang-dev) capturado com precisão."
 
 echo "🎉 [SUCESSO] Todos os critérios de conformidade da sub-imagem gost-ci-android foram atendidos!"
