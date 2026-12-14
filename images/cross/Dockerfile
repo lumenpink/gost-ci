@@ -1,5 +1,9 @@
 FROM gambi.2lp.in/lumen/mirror-node:24-bookworm-slim
 
+# Republicação forçada em 2026-12-14 (gost-ci#64): o :latest foi sobrescrito
+# fora da esteira sem a camada do trio canônico; este toque dispara o rebuild
+# só desta imagem. Nenhuma instrução muda.
+
 ENV DEBIAN_FRONTEND=noninteractive
 ENV RUST_VERSION=1.100.0
 ENV RUSTUP_HOME=/root/.rustup
