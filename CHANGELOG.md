@@ -4,6 +4,7 @@
 
 ### Fixed
 - **ci:** adicionar `ARG CCCP_CACHEBUST` nos Dockerfiles e `--build-arg` no Kaniko para sempre puxar o `cccp` nightly mais recente (closes #56)
+- **android:** incluir `libclang-dev` e `LIBCLANG_PATH` na imagem `gost-ci-android` para bindgen (ex.: `rquickjs-sys`) em builds Rust Android (closes #60)
 
 ### Fixes
   - (ci) injetar proxy explicito 172.17.0.1:3142 no kaniko e 01proxy temporario no apt (closes #45)

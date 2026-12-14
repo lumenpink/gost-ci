@@ -12,6 +12,9 @@ ENV ANDROID_NDK_VERSION=r27c
 ENV ANDROID_NDK_HOME=/opt/android-ndk/android-ndk-r27c
 ENV NDK_HOME=/opt/android-ndk/android-ndk-r27c
 
+# libclang para bindgen (ex.: rquickjs-sys) em builds Rust para Android
+ENV LIBCLANG_PATH=/usr/lib/llvm-19/lib
+
 ENV SCCACHE_VERSION=v0.18.0
 ENV RUSTC_WRAPPER=/usr/local/bin/sccache
 ENV SCCACHE_DIR=/root/.cache/sccache
@@ -40,6 +43,7 @@ RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries \
     build-essential \
     pkg-config \
     libssl-dev \
+    libclang-dev \
     ca-certificates \
     openjdk-21-jdk-headless \
     python3 \
