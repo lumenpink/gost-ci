@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- **cross:** republicar a imagem `gost-ci-cross` a partir da main — o `:latest` foi sobrescrito fora da esteira sem a camada do `cccp` e o `deploy-banca` do tatupeba morria com `command not found` (closes #64)
 - **banca:** republicar a imagem `gost-ci-banca` a partir da main — o `:latest` foi sobrescrito fora da esteira sem a camada do `cccp` e a CI da Banca morria com `command not found` (closes #62)
 - **ci:** adicionar `ARG CCCP_CACHEBUST` nos Dockerfiles e `--build-arg` no Kaniko para sempre puxar o `cccp` nightly mais recente (closes #56)
 - **android:** incluir `libclang-dev` e `LIBCLANG_PATH` na imagem `gost-ci-android` para bindgen (ex.: `rquickjs-sys`) em builds Rust Android (closes #60)
