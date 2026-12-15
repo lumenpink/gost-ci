@@ -12,7 +12,10 @@ Este projeto adota a norma **[GOST](https://codeberg.org/lumenpink/gost)** (Gosp
 
 ## 📦 Matriz de Imagens Especializadas
 
-As imagens oficiais são publicadas no registro `gambi.2lp.in/lumen/`:
+As imagens oficiais são publicadas no GHCR, em `ghcr.io/lumenpink/`
+(públicas, pull anônimo), pelo workflow do GitHub Actions deste repo
+(#66). O registro `gambi.2lp.in/lumen/` segue como espelho local até a
+migração dos consumidores:
 
 - **`gost-ci-rust`**: Verificação, testes e auditoria `cargo` e `cccp check`.
 - **`gost-ci-cross`**: Compilação cruzada multi-alvo (Linux, Windows, ARM, Musl, Wasm).

@@ -1,0 +1,671 @@
+name: Build and Publish Containers (GHCR)
+
+# Publicação da família gost-ci no GHCR (#66).
+# Espelho do workflow .forgejo/workflows/build-images.yml, trocando o
+# destino: ghcr.io/lumenpink/gost-ci-* em vez de gambi.2lp.in/lumen/*.
+# Autenticação exclusivamente com o GITHUB_TOKEN do próprio Actions
+# (packages: write) — nenhuma credencial pessoal.
+# A guarda `github.server_url` impede a Forgejo (que lê .github como
+# fallback) de executar estes jobs: eles só rodam no GitHub.
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  # --- Onda 1: Imagens Base e Rápidas (sem dependências) ---
+  build-rust:
+    name: "Build & Push gost-ci-rust"
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/rust/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/rust/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/rust
+          file: images/rust/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-rust
+          cache-to: type=gha,mode=max,scope=gost-ci-rust
+          tags: |
+            ghcr.io/lumenpink/gost-ci-rust:latest
+            ghcr.io/lumenpink/gost-ci-rust:1.100.0
+
+  build-shell:
+    name: "Build & Push gost-ci-shell"
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/shell/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/shell/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/shell
+          file: images/shell/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-shell
+          cache-to: type=gha,mode=max,scope=gost-ci-shell
+          tags: |
+            ghcr.io/lumenpink/gost-ci-shell:latest
+            ghcr.io/lumenpink/gost-ci-shell:0.28.1
+
+  build-php:
+    name: "Build & Push gost-ci-php"
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/php/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/php/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/php
+          file: images/php/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-php
+          cache-to: type=gha,mode=max,scope=gost-ci-php
+          tags: |
+            ghcr.io/lumenpink/gost-ci-php:latest
+            ghcr.io/lumenpink/gost-ci-php:8.4
+
+  build-python:
+    name: "Build & Push gost-ci-python"
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/python/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/python/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/python
+          file: images/python/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-python
+          cache-to: type=gha,mode=max,scope=gost-ci-python
+          tags: |
+            ghcr.io/lumenpink/gost-ci-python:latest
+            ghcr.io/lumenpink/gost-ci-python:3.11
+
+  build-go:
+    name: "Build & Push gost-ci-go"
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/go/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/go/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/go
+          file: images/go/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-go
+          cache-to: type=gha,mode=max,scope=gost-ci-go
+          tags: |
+            ghcr.io/lumenpink/gost-ci-go:latest
+            ghcr.io/lumenpink/gost-ci-go:1.24
+
+  # --- Onda 2: Imagens Intermediárias (escalonadas após Onda 1) ---
+  build-wasm:
+    name: "Build & Push gost-ci-wasm"
+    if: github.server_url == 'https://github.com'
+    needs: [build-rust]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/wasm/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/wasm/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/wasm
+          file: images/wasm/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-wasm
+          cache-to: type=gha,mode=max,scope=gost-ci-wasm
+          tags: |
+            ghcr.io/lumenpink/gost-ci-wasm:latest
+            ghcr.io/lumenpink/gost-ci-wasm:1.100.0
+
+  build-gui:
+    name: "Build & Push gost-ci-gui"
+    if: github.server_url == 'https://github.com'
+    needs: [build-rust]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/gui/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/gui/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/gui
+          file: images/gui/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-gui
+          cache-to: type=gha,mode=max,scope=gost-ci-gui
+          tags: |
+            ghcr.io/lumenpink/gost-ci-gui:latest
+            ghcr.io/lumenpink/gost-ci-gui:1.100.0
+
+  build-lauda:
+    name: "Build & Push gost-ci-lauda"
+    if: github.server_url == 'https://github.com'
+    needs: [build-rust]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/lauda/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/lauda/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/lauda
+          file: images/lauda/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-lauda
+          cache-to: type=gha,mode=max,scope=gost-ci-lauda
+          tags: |
+            ghcr.io/lumenpink/gost-ci-lauda:latest
+            ghcr.io/lumenpink/gost-ci-lauda:1.100.0
+
+  build-cross:
+    name: "Build & Push gost-ci-cross"
+    if: github.server_url == 'https://github.com'
+    needs: [build-rust, build-wasm]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/cross/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/cross/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/cross
+          file: images/cross/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-cross
+          cache-to: type=gha,mode=max,scope=gost-ci-cross
+          tags: |
+            ghcr.io/lumenpink/gost-ci-cross:latest
+            ghcr.io/lumenpink/gost-ci-cross:1.100.0
+
+  build-deploy:
+    name: "Build & Push gost-ci-deploy"
+    if: github.server_url == 'https://github.com'
+    needs: [build-shell]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/deploy/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/deploy/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/deploy
+          file: images/deploy/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-deploy
+          cache-to: type=gha,mode=max,scope=gost-ci-deploy
+          tags: |
+            ghcr.io/lumenpink/gost-ci-deploy:latest
+            ghcr.io/lumenpink/gost-ci-deploy:node24
+
+  build-android:
+    name: "Build & Push gost-ci-android"
+    if: github.server_url == 'https://github.com'
+    needs: [build-shell]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/android/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/android/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/android
+          file: images/android/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-android
+          cache-to: type=gha,mode=max,scope=gost-ci-android
+          tags: |
+            ghcr.io/lumenpink/gost-ci-android:latest
+            ghcr.io/lumenpink/gost-ci-android:ndk27-sdk34
+
+  # --- Onda 3: Imagens Pesadas (escalonadas após Onda 2) ---
+  build-banca:
+    name: "Build & Push gost-ci-banca"
+    if: github.server_url == 'https://github.com'
+    needs: [build-deploy, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/banca/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/banca/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/banca
+          file: images/banca/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-banca
+          cache-to: type=gha,mode=max,scope=gost-ci-banca
+          tags: |
+            ghcr.io/lumenpink/gost-ci-banca:latest
+            ghcr.io/lumenpink/gost-ci-banca:node24
+
+  build-flutter:
+    name: "Build & Push gost-ci-flutter"
+    if: github.server_url == 'https://github.com'
+    needs: [build-android, build-gui]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Changes
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${{ github.event.before }}" ] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null | grep -qE '^(\.github/|images/flutter/)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nenhuma alteracao detectada em images/flutter/. Pulando build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: steps.check.outputs.build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push
+        if: steps.check.outputs.build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: images/flutter
+          file: images/flutter/Dockerfile
+          push: true
+          build-args: |
+            CCCP_CACHEBUST=${{ github.sha }}-${{ github.run_id }}
+          cache-from: type=gha,scope=gost-ci-flutter
+          cache-to: type=gha,mode=max,scope=gost-ci-flutter
+          tags: |
+            ghcr.io/lumenpink/gost-ci-flutter:latest
+            ghcr.io/lumenpink/gost-ci-flutter:android34
