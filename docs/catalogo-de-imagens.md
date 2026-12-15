@@ -25,6 +25,12 @@ Este projeto adota a norma **[GOST](https://codeberg.org/lumenpink/gost)** (Gosp
 
 ## 🛠️ Como Consumir em Workflows Forgejo / GitHub Actions
 
+> **Host de publicação (#66):** desde 2026-12-15 as imagens são
+> publicadas no GHCR (`ghcr.io/lumenpink/gost-ci-*`, públicas, pull
+> anônimo) pelo workflow `.github/workflows/build-images.yml`. Os
+> exemplos abaixo usam o novo host; o registro `gambi.2lp.in/lumen/`
+> permanece como espelho local durante a transição.
+
 ### 1. Testes e Auditoria Rust (`gost-ci-rust`)
 
 ```yaml
@@ -33,7 +39,7 @@ jobs:
     name: "Rust — Tests & Checks"
     runs-on: ubuntu-latest
     container:
-      image: gambi.2lp.in/lumen/gost-ci-rust:latest
+      image: ghcr.io/lumenpink/gost-ci-rust:latest
     steps:
       - name: "Checkout"
         uses: https://github.com/actions/checkout@v4
@@ -49,7 +55,7 @@ jobs:
     name: "Rust — Release Binaries"
     runs-on: ubuntu-latest
     container:
-      image: gambi.2lp.in/lumen/gost-ci-cross:latest
+      image: ghcr.io/lumenpink/gost-ci-cross:latest
     steps:
       - name: "Checkout"
         uses: https://github.com/actions/checkout@v4
@@ -71,7 +77,7 @@ jobs:
     name: "Deploy Documentation Site"
     runs-on: ubuntu-latest
     container:
-      image: gambi.2lp.in/lumen/gost-ci-deploy:latest
+      image: ghcr.io/lumenpink/gost-ci-deploy:latest
     steps:
       - name: "Checkout"
         uses: https://github.com/actions/checkout@v4
@@ -87,7 +93,7 @@ jobs:
     name: "Build Wasm Bundle"
     runs-on: ubuntu-latest
     container:
-      image: gambi.2lp.in/lumen/gost-ci-wasm:latest
+      image: ghcr.io/lumenpink/gost-ci-wasm:latest
     steps:
       - name: "Checkout"
         uses: https://github.com/actions/checkout@v4
@@ -103,7 +109,7 @@ jobs:
     name: "Shell Quality & Spec"
     runs-on: ubuntu-latest
     container:
-      image: gambi.2lp.in/lumen/gost-ci-shell:latest
+      image: ghcr.io/lumenpink/gost-ci-shell:latest
     steps:
       - name: "Checkout"
         uses: https://github.com/actions/checkout@v4
@@ -121,7 +127,7 @@ jobs:
     name: "PHP 8.4 Tests"
     runs-on: ubuntu-latest
     container:
-      image: gambi.2lp.in/lumen/gost-ci-php:latest
+      image: ghcr.io/lumenpink/gost-ci-php:latest
     steps:
       - name: "Checkout"
         uses: https://github.com/actions/checkout@v4
@@ -139,7 +145,7 @@ jobs:
     name: "Rust GUI Desktop"
     runs-on: ubuntu-latest
     container:
-      image: gambi.2lp.in/lumen/gost-ci-gui:latest
+      image: ghcr.io/lumenpink/gost-ci-gui:latest
     steps:
       - name: "Checkout"
         uses: https://github.com/actions/checkout@v4
