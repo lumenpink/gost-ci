@@ -14,7 +14,7 @@ Este projeto adota a norma **[GOST](https://codeberg.org/lumenpink/gost)** (Gosp
 
 | Imagem | Base | Ambiente & Versões | Propósito Principal |
 | :--- | :--- | :--- | :--- |
-| **`gost-ci-rust`** | `node:24-bookworm-slim` | Rust `1.100.0` (stable), `cargo`, `rustfmt`, `clippy`, `cccp`, `lunokhod`, `gossnab` (`gn`), `build-essential`, `git` | Pipeline de verificação: `cargo check`, `cargo test`, `fmt`, `clippy` e auditoria `cccp check` |
+| **`gost-ci-rust`** | `node:24-bookworm-slim` | Rust `1.100.0` (stable), `cargo`, `rustfmt`, `clippy`, `cccp`, `lunokhod`, `gossnab` (`gn`), `build-essential`, `git`, `pkg-config`, `libglib2.0-dev` | Pipeline de verificação: `cargo check`, `cargo test`, `fmt`, `clippy` e auditoria `cccp check`. O `libglib2.0-dev` fornece `glib-2.0.pc` (pkg-config) pros crates que dependem de `glib-sys` (#68) |
 | **`gost-ci-cross`** | `node:24-bookworm-slim` | Rust `1.100.0`, targets `x86_64` (gnu/musl), `aarch64` (gnu/musl), `windows` (mingw), `i686`, `armv7` + `musl-tools`, `cargo-zigbuild`, `zig`, `cccp`, `lunokhod`, `gossnab` (`gn`), `sqlite3`, `libsqlite3-dev`, `libglib2.0-dev`, `libwebkit2gtk-4.1-dev`, `libasound2-dev`, `libxdo-dev` | Compilação cruzada e empacotamento multi-arquitetura (`build-release`, `publish-nightly`) |
 | **`gost-ci-deploy`** | `node:24-bookworm-slim` | Node.js `24`, `npm`, `wrangler@latest`, `cccp`, `lunokhod`, `gossnab` (`gn`), `git`, `curl` | Entrega de documentação e sites estáticos (Cloudflare Workers / Codeberg Pages) |
 | **`gost-ci-wasm`** | `node:24-bookworm-slim` | Rust `1.100.0`, target `wasm32-unknown-unknown`, `wasm-pack` `v0.13.1`, `cccp`, `lunokhod`, `gossnab` (`gn`) | Compilação hermética de aplicações WebAssembly (`navalha`, `kokorosim`) |
