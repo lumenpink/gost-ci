@@ -21,6 +21,7 @@ RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries \
     build-essential \
     pkg-config \
     libssl-dev \
+    libglib2.0-dev \
     && rm -f /etc/apt/apt.conf.d/01proxy \
     && rm -rf /var/lib/apt/lists/*
 
