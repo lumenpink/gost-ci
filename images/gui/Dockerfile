@@ -22,6 +22,8 @@ RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries \
     libssl-dev \
     libglib2.0-dev \
     libwebkit2gtk-4.1-dev \
+    libayatana-appindicator3-dev \
+    libdbus-1-dev \
     libasound2-dev \
     libxdo-dev \
     && rm -f /etc/apt/apt.conf.d/01proxy \
