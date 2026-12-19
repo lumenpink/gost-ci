@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Fixed
+- **gui:** incluir `libayatana-appindicator3-dev` e `libdbus-1-dev` na imagem `gost-ci-gui` para os crates `libappindicator-sys` e `libdbus-sys` encontrarem `ayatana-appindicator3-0.1.pc` e `dbus-1.pc` via pkg-config (closes #70)
 - **rust:** incluir `libglib2.0-dev` na imagem `gost-ci-rust` para crates dependentes de `glib-sys` encontrarem `glib-2.0.pc` via pkg-config (closes #68)
 - **cross:** republicar a imagem `gost-ci-cross` a partir da main — o `:latest` foi sobrescrito fora da esteira sem a camada do `cccp` e o `deploy-banca` do tatupeba morria com `command not found` (closes #64)
 - **banca:** republicar a imagem `gost-ci-banca` a partir da main — o `:latest` foi sobrescrito fora da esteira sem a camada do `cccp` e a CI da Banca morria com `command not found` (closes #62)
